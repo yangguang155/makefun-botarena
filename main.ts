@@ -1,15 +1,15 @@
-// BotArena — verifier and hand-in packager.
+// BotArena entrypoint: verify the arena, then package the hand-in.
 //
 //   node main.ts [output-dir]
 //
-// Node 22+ erasable TypeScript, zero dependencies. Loads the exact
-// game/engine.js the browser runs (via vm), proves the duel rules end
-// to end — order ranges, sealed-bid validity, tie seat priority,
-// seat-swap totals, determinism (same seed twice -> identical log
-// hash), round-robin league, version comparison, log export/import
-// round-trip with tamper rejection — then hands in game/,
-// screenshots/ and dossier.json (argv[2], else $MAKEFUN_OUTPUT_DIR,
-// else /output, else ./output).
+// Zero-dependency Node 22+ (erasable TypeScript). It loads the very
+// same game/engine.js the browser page runs, through vm, and checks
+// the duel rules from end to end: order ranges, sealed-bid validity,
+// tie seat priority, seat-swap totals, determinism (one seed run
+// twice gives an identical log hash), the round-robin league, the
+// version comparison, and log export/import with tamper rejection.
+// On success it hands in game/, screenshots/ and dossier.json
+// (argv[2], else $MAKEFUN_OUTPUT_DIR, else /output, else ./output).
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vm from 'node:vm';
@@ -25,7 +25,7 @@ function check(ok: boolean, what: string): void {
   if (!ok) failures++;
 }
 
-/* ---------- load the shipped engine ---------- */
+/* ---------- load the engine exactly as shipped ---------- */
 const engineSrc = fs.readFileSync(path.join(gameDir, 'engine.js'), 'utf8');
 const html = fs.readFileSync(path.join(gameDir, 'index.html'), 'utf8');
 const sandbox: any = { console };
